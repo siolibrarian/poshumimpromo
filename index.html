@@ -1,0 +1,647 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Кот Бегемот спешит в библиотеку | ПоШУМим вечеринка</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #0f0a07;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Georgia', 'Times New Roman', system-ui, -apple-system, 'Segoe UI', monospace;
+            padding: 12px;
+        }
+
+        .game-wrapper {
+            max-width: 950px;
+            width: 100%;
+            background: #fff6ea;
+            background: linear-gradient(145deg, #fff5e8, #feefdb);
+            border-radius: 48px;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.4), inset 0 0 0 2px #f8e5ca;
+            padding: 16px 18px 24px;
+        }
+
+        /* Афиша мероприятия */
+        .poster {
+            text-align: center;
+            border-bottom: 3px double #d49c60;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+        .poster h1 {
+            font-size: clamp(1.3rem, 7vw, 2rem);
+            background: linear-gradient(135deg, #b75928, #542f16);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+        }
+        .poster p {
+            background: #eadbbe;
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 60px;
+            font-weight: bold;
+            margin: 6px 0 4px;
+            font-size: clamp(0.7rem, 3.5vw, 0.9rem);
+        }
+        .poster .date-place {
+            background: #4d351f;
+            color: #ffecb3;
+            font-family: monospace;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: clamp(0.65rem, 3vw, 0.85rem);
+        }
+
+        /* Игровое поле */
+        .game-area {
+            display: flex;
+            justify-content: center;
+            margin: 8px 0 10px;
+        }
+        canvas {
+            background: #e8dac4;
+            border-radius: 32px;
+            box-shadow: 0 10px 18px rgba(0,0,0,0.3);
+            display: block;
+            width: 100%;
+            height: auto;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        /* Статистика */
+        .stats-panel {
+            display: flex;
+            justify-content: space-between;
+            background: #6c4c32;
+            padding: 8px 16px;
+            border-radius: 60px;
+            margin: 14px 0 12px;
+            color: #fff0da;
+            font-weight: bold;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .stats-panel span {
+            background: #301f15;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: clamp(0.7rem, 3.5vw, 0.9rem);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin: 10px 0 12px;
+            flex-wrap: wrap;
+        }
+        button {
+            background: #a57046;
+            border: none;
+            font-family: inherit;
+            font-weight: bold;
+            padding: 8px 20px;
+            border-radius: 50px;
+            color: #fff3e0;
+            font-size: clamp(0.8rem, 4vw, 1rem);
+            cursor: pointer;
+            transition: 0.05s linear;
+            box-shadow: 0 4px 0 #583b20;
+            touch-action: manipulation;
+            min-width: 120px;
+        }
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #583b20;
+        }
+
+        .jump-hint {
+            background: #f5e7d4;
+            padding: 6px 12px;
+            border-radius: 60px;
+            font-size: clamp(0.65rem, 3vw, 0.75rem);
+            text-align: center;
+            color: #6b451f;
+            font-weight: bold;
+        }
+
+        /* ССЫЛКА НА БИЛЕТЫ */
+        .ticket-banner {
+            background: #836e52;
+            border-radius: 50px;
+            text-align: center;
+            padding: 10px;
+            margin: 12px 0 8px;
+        }
+        .ticket-link {
+            background: #fdcd7a;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 20px;
+            border-radius: 48px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: clamp(0.75rem, 4vw, 0.95rem);
+            color: #2e1e0f;
+            transition: 0.2s;
+            word-break: keep-all;
+        }
+        .ticket-link:hover {
+            background: #ffbc50;
+            transform: scale(1.02);
+        }
+
+        .program-list {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .program-chip {
+            background: #e7d4bc;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: clamp(0.6rem, 3vw, 0.7rem);
+            font-weight: bold;
+            color: #422f1d;
+        }
+        footer {
+            font-size: clamp(0.6rem, 3vw, 0.7rem);
+            text-align: center;
+            margin-top: 14px;
+            color: #a88459;
+        }
+        @media (max-width: 560px) {
+            .game-wrapper { padding: 12px; }
+            button { min-width: 100px; padding: 6px 16px; }
+            .stats-panel span { padding: 3px 10px; }
+        }
+        /* отключаем выделение */
+        .controls button, .jump-hint, .ticket-link {
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper">
+    <div class="poster">
+        <h1>📖 ПоШУМ_им им. А.С. Пушкина</h1>
+        <p>🐈⬛ КОТ БЕГЕМОТ СПЕШИТ В БИБЛИОТЕКУ! 🎭</p>
+        <div class="date-place">🗓 15 МАЯ · 17:00 – 19:00 | МИХАИЛУ БУЛГАКОВУ — 135 ЛЕТ</div>
+    </div>
+
+    <!-- Игровой канвас -->
+    <div class="game-area">
+        <canvas id="gameCanvas" width="800" height="400" style="width:100%; height:auto; max-width:800px; aspect-ratio:800/400"></canvas>
+    </div>
+
+    <div class="stats-panel">
+        <span>🏃‍♂️ МЕТРОВ ДО БИБЛИОТЕКИ: <span id="scoreValue">0</span></span>
+        <span>🏆 ЛУЧШИЙ ЗАБЕГ: <span id="bestScore">0</span></span>
+        <span>❤️ ЖИЗНИ: <span id="livesIcon">❤️❤️❤️</span></span>
+    </div>
+
+    <div class="controls">
+        <button id="restartBtn">🏃‍♂️ НОВЫЙ ЗАБЕГ</button>
+        <button id="jumpBtn" style="background:#c28248;">🐾 ПРЫЖОК</button>
+    </div>
+    <div class="jump-hint">
+        🎮 ПРОБЕЛ / КЛИК / КНОПКА — СУПЕР-ПРЫЖОК + ДВОЙНОЙ ПРЫЖОК В ВОЗДУХЕ! Беги в библиотеку на ПоШУМим!
+    </div>
+
+    <div class="ticket-banner">
+        <a href="https://vmuzey.com/event/igra-literaturnaya-vecherinka-poshum-im-a-s-pushkina" target="_blank" class="ticket-link">
+            🎟 КУПИТЬ БИЛЕТ НА ВЕЧЕРИНКУ → vmuzey.com
+        </a>
+    </div>
+    <footer>✨ Кот Бегемот мчится в библиотеку на ПоШУМим: 15 мая в 17:00. Улучшенный прыжок — выше и круче! Присоединяйся к празднику!</footer>
+</div>
+
+<script>
+    (function(){
+        // ---------- ИГРА: КОТ БЕГЕМОТ (исправлено наложение текста, аккуратная отрисовка) ----------
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Логические размеры игрового мира
+        const CANVAS_W = 800;
+        const CANVAS_H = 400;
+        canvas.width = CANVAS_W;
+        canvas.height = CANVAS_H;
+        
+        // Игровое состояние
+        let gameRunning = true;
+        let score = 0;
+        let bestScore = localStorage.getItem('libraryBest') ? parseInt(localStorage.getItem('libraryBest')) : 0;
+        let lives = 3;
+        
+        // UI элементы
+        const scoreSpan = document.getElementById('scoreValue');
+        const bestSpan = document.getElementById('bestScore');
+        const livesSpan = document.getElementById('livesIcon');
+        
+        // Кот Бегемот (улучшенный прыжок)
+        const cat = {
+            x: 85,
+            y: 0,
+            width: 40,
+            height: 42,
+            groundY: CANVAS_H - 58,
+            vy: 0,
+            gravity: 0.75,
+            jumpPower: -12.2,
+            isJumping: false,
+            doubleJumpUsed: false
+        };
+        cat.y = cat.groundY - cat.height;
+        
+        // Препятствия
+        let obstacles = [];
+        const OBSTACLE_W = 30;
+        const OBSTACLE_H = 36;
+        let frameCounter = 0;
+        let baseSpawnDelay = 80;
+        let currentSpawnDelay = baseSpawnDelay;
+        let gameSpeed = 5.2;
+        let invincibleFrames = 0;
+        
+        function updateUI() {
+            scoreSpan.innerText = Math.floor(score);
+            bestSpan.innerText = bestScore;
+            let hearts = "";
+            for(let i=0; i<lives; i++) hearts += "❤️ ";
+            if(lives === 2) hearts = "❤️ ❤️";
+            if(lives === 1) hearts = "❤️";
+            if(lives <= 0) hearts = "💀";
+            livesSpan.innerText = hearts.trim() || "💀";
+        }
+        
+        function saveBest() {
+            if(Math.floor(score) > bestScore) {
+                bestScore = Math.floor(score);
+                localStorage.setItem('libraryBest', bestScore);
+                bestSpan.innerText = bestScore;
+            }
+        }
+        
+        function resetGame() {
+            gameRunning = true;
+            lives = 3;
+            score = 0;
+            gameSpeed = 5.2;
+            currentSpawnDelay = baseSpawnDelay;
+            obstacles = [];
+            frameCounter = 0;
+            invincibleFrames = 0;
+            cat.y = cat.groundY - cat.height;
+            cat.vy = 0;
+            cat.isJumping = false;
+            cat.doubleJumpUsed = false;
+            updateUI();
+            saveBest();
+        }
+        
+        // Улучшенный прыжок + двойной прыжок
+        function jump() {
+            if (!gameRunning) return;
+            
+            if (cat.y >= cat.groundY - cat.height - 3 && !cat.isJumping) {
+                cat.vy = cat.jumpPower;
+                cat.isJumping = true;
+                cat.doubleJumpUsed = false;
+                const jumpBtn = document.getElementById('jumpBtn');
+                if(jumpBtn) {
+                    jumpBtn.style.transform = "scale(0.96)";
+                    setTimeout(() => { if(jumpBtn) jumpBtn.style.transform = ""; }, 100);
+                }
+            } 
+            else if (cat.isJumping && !cat.doubleJumpUsed && gameRunning) {
+                cat.vy = cat.jumpPower * 0.85;
+                cat.doubleJumpUsed = true;
+                const jumpBtn = document.getElementById('jumpBtn');
+                if(jumpBtn) {
+                    jumpBtn.style.background = "#e09d5a";
+                    setTimeout(() => { if(jumpBtn) jumpBtn.style.background = "#c28248"; }, 150);
+                }
+            }
+        }
+        
+        function spawnObstacle() {
+            const types = [
+                { emoji: "📖", color1: "#a57142" },
+                { emoji: "🪶", color1: "#b87c48" },
+                { emoji: "🏺", color1: "#9b6a48" },
+                { emoji: "📚", color1: "#86633e" }
+            ];
+            const chosen = types[Math.floor(Math.random() * types.length)];
+            obstacles.push({
+                x: CANVAS_W,
+                y: cat.groundY - OBSTACLE_H + 6,
+                width: OBSTACLE_W,
+                height: OBSTACLE_H,
+                emoji: chosen.emoji,
+                color: chosen.color1
+            });
+        }
+        
+        function updateGame() {
+            if (!gameRunning) return;
+            
+            cat.vy += cat.gravity;
+            cat.y += cat.vy;
+            
+            if (cat.y >= cat.groundY - cat.height) {
+                cat.y = cat.groundY - cat.height;
+                cat.vy = 0;
+                cat.isJumping = false;
+                cat.doubleJumpUsed = false;
+            }
+            if (cat.y < 0) {
+                cat.y = 0;
+                if(cat.vy < 0) cat.vy = 0;
+            }
+            
+            for (let i=0; i<obstacles.length; i++) {
+                const obs = obstacles[i];
+                obs.x -= gameSpeed;
+                
+                if (obs.x + obs.width < 0) {
+                    obstacles.splice(i,1);
+                    i--;
+                    if (gameRunning) {
+                        score += 9;
+                        updateUI();
+                        saveBest();
+                    }
+                    continue;
+                }
+                
+                if (invincibleFrames <= 0 && gameRunning) {
+                    if (cat.x < obs.x + obs.width &&
+                        cat.x + cat.width > obs.x &&
+                        cat.y < obs.y + obs.height &&
+                        cat.y + cat.height > obs.y) {
+                        lives--;
+                        updateUI();
+                        if (lives <= 0) {
+                            gameRunning = false;
+                            saveBest();
+                            return;
+                        }
+                        invincibleFrames = 50;
+                        obstacles.splice(i,1);
+                        i--;
+                        cat.vy = -7;
+                        cat.y = Math.max(0, cat.y - 10);
+                        cat.isJumping = true;
+                    }
+                }
+            }
+            
+            if (invincibleFrames > 0) invincibleFrames--;
+            
+            frameCounter++;
+            let dynamicDelay = Math.max(36, currentSpawnDelay - Math.floor(score / 480));
+            if (frameCounter >= dynamicDelay) {
+                frameCounter = 0;
+                if(gameRunning) spawnObstacle();
+            }
+            
+            let targetSpeed = 5.2 + Math.floor(score / 360);
+            if (targetSpeed > 13.5) targetSpeed = 13.5;
+            gameSpeed = targetSpeed;
+            
+            if(gameRunning) {
+                score += 0.42;
+                updateUI();
+                saveBest();
+            }
+        }
+        
+        // ОТРИСОВКА — все надписи аккуратно разнесены, без наложений
+        function draw() {
+            ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+            
+            // Небо
+            const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
+            grad.addColorStop(0, "#e2cfaa");
+            grad.addColorStop(1, "#f6e5ca");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+            
+            // Земля
+            ctx.fillStyle = "#a47b58";
+            ctx.fillRect(0, cat.groundY - 6, CANVAS_W, 10);
+            ctx.fillStyle = "#c29264";
+            ctx.fillRect(0, cat.groundY - 2, CANVAS_W, 6);
+            
+            // Дорожная разметка
+            ctx.fillStyle = "#b87a48";
+            for(let i=0; i<14; i++) {
+                ctx.fillRect(30 + i*65, cat.groundY-3, 28, 3);
+            }
+            
+            // ===== ВСЕ НАДПИСИ ВЕРХНЕГО ЛЕВОГО УГЛА (компактно, без наложений) =====
+            ctx.font = "bold 12px 'Segoe UI', monospace";
+            ctx.fillStyle = "#4f2b15";
+            ctx.fillText("🏛️ БИБЛИОТЕКА → ПоШУМим", 12, 28);
+            ctx.font = "10px monospace";
+            ctx.fillStyle = "#6b4126";
+            ctx.fillText("вечеринка 15 мая 17:00", 12, 46);
+            
+            // Скорость — правый верхний угол, отдельно
+            ctx.font = "bold 11px monospace";
+            ctx.fillStyle = "#5a351c";
+            ctx.fillText("⚡ скорость: "+gameSpeed.toFixed(1), CANVAS_W-95, 24);
+            
+            // Подсказка про двойной прыжок — плавающая, но не перекрывает важное
+            if(gameRunning && cat.isJumping && !cat.doubleJumpUsed && cat.y < cat.groundY - 25) {
+                ctx.font = "italic 10px monospace";
+                ctx.fillStyle = "#b26b2e";
+                ctx.fillText("✦ двойной прыжок! ✦", cat.x+5, cat.y-18);
+            }
+            
+            // Препятствия
+            for(let obs of obstacles) {
+                ctx.shadowBlur = 3;
+                ctx.fillStyle = obs.color;
+                ctx.fillRect(obs.x+2, obs.y+3, obs.width, obs.height);
+                ctx.fillStyle = "#f5e2bd";
+                ctx.fillRect(obs.x+5, obs.y+6, obs.width-10, obs.height-14);
+                ctx.font = `${obs.height-8}px "Segoe UI Emoji"`;
+                ctx.fillStyle = "#422d1b";
+                ctx.fillText(obs.emoji, obs.x+6, obs.y+obs.height-10);
+                ctx.shadowBlur = 0;
+            }
+            
+            // Кот Бегемот
+            let cX = cat.x;
+            let cY = cat.y;
+            if(invincibleFrames > 0 && (Math.floor(Date.now() / 60) % 3 === 0)) {
+                ctx.globalAlpha = 0.6;
+            }
+            // тень
+            ctx.fillStyle = "#3a281f";
+            ctx.beginPath();
+            ctx.ellipse(cX+cat.width/2+2, cY+cat.height/2+4, cat.width/2.2, cat.height/2.5, 0, 0, Math.PI*2);
+            ctx.fill();
+            // тело
+            ctx.fillStyle = "#353025";
+            ctx.beginPath();
+            ctx.ellipse(cX+cat.width/2, cY+cat.height/2, cat.width/2, cat.height/2.2, 0, 0, Math.PI*2);
+            ctx.fill();
+            ctx.fillStyle = "#5b493a";
+            ctx.beginPath();
+            ctx.ellipse(cX+8, cY+cat.height-14, 8, 6, 0, 0, Math.PI*2);
+            ctx.fill();
+            // морда
+            ctx.fillStyle = "#f4cf8b";
+            ctx.beginPath();
+            ctx.ellipse(cX+cat.width-12, cY+12, 6, 7, 0, 0, Math.PI*2);
+            ctx.fill();
+            ctx.fillStyle = "#2b221b";
+            ctx.beginPath();
+            ctx.arc(cX+cat.width-14, cY+10, 2.2, 0, Math.PI*2);
+            ctx.fill();
+            // усы
+            ctx.beginPath();
+            ctx.moveTo(cX+cat.width-20, cY+14);
+            ctx.lineTo(cX+cat.width-34, cY+12);
+            ctx.lineTo(cX+cat.width-32, cY+20);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(cX+cat.width-20, cY+19);
+            ctx.lineTo(cX+cat.width-34, cY+22);
+            ctx.lineTo(cX+cat.width-30, cY+28);
+            ctx.stroke();
+            // шляпа
+            ctx.fillStyle = "#1f1a14";
+            ctx.fillRect(cX+cat.width-34, cY, 28, 8);
+            ctx.fillRect(cX+cat.width-28, cY-12, 18, 14);
+            // бант
+            ctx.fillStyle = "#b8421a";
+            ctx.fillRect(cX+cat.width-18, cY+cat.height-12, 16, 8);
+            ctx.fillStyle = "#d47b48";
+            ctx.beginPath();
+            ctx.moveTo(cX+cat.width-20, cY+cat.height-10);
+            ctx.lineTo(cX+cat.width-10, cY+cat.height-6);
+            ctx.lineTo(cX+cat.width-6, cY+cat.height-12);
+            ctx.fill();
+            ctx.fillStyle = "#f5e1b0";
+            ctx.font = "bold 8px monospace";
+            ctx.fillText("✉️ В БИБЛИОТЕКУ!", cX-8, cY-8);
+            ctx.globalAlpha = 1;
+            
+            // Game Over — по центру, не перекрывает статы
+            if (!gameRunning) {
+                ctx.font = "bold 28px 'Georgia'";
+                ctx.fillStyle = "#351f12";
+                ctx.fillText("📖 УПАЛ, НО БЕГЕМОТ НЕ СДАЁТСЯ!", CANVAS_W/2-230, CANVAS_H/2-45);
+                ctx.font = "14px monospace";
+                ctx.fillStyle = "#8a502b";
+                ctx.fillText("Нажми «Новый забег» и добеги до библиотеки!", CANVAS_W/2-215, CANVAS_H/2+15);
+            }
+            
+            // Текст "супер-прыжок" в нижнем левом углу, чтобы не мешал
+            ctx.font = "9px monospace";
+            ctx.fillStyle = "#7e5a3c";
+            ctx.fillText("💪 супер-прыжок: пробел / клик", 12, CANVAS_H - 14);
+        }
+        
+        let animationId;
+        function gameLoop() {
+            updateGame();
+            draw();
+            animationId = requestAnimationFrame(gameLoop);
+        }
+        
+        // обработчики с защитой от дублирования на мобильных
+        function onJump(e) {
+            if (e.type === 'keydown') {
+                if (e.code === 'Space' || e.code === 'ArrowUp') {
+                    e.preventDefault();
+                    jump();
+                }
+            } else {
+                e.preventDefault();
+                jump();
+            }
+        }
+        
+        function onCanvasTap(e) {
+            e.preventDefault();
+            jump();
+            return false;
+        }
+        
+        function init() {
+            resetGame();
+            updateUI();
+            
+            canvas.addEventListener('mousedown', onCanvasTap);
+            canvas.addEventListener('touchstart', onCanvasTap, { passive: false });
+            canvas.addEventListener('click', (e) => { e.preventDefault(); jump(); });
+            
+            document.addEventListener('keydown', onJump);
+            
+            const jumpBtn = document.getElementById('jumpBtn');
+            if(jumpBtn) {
+                jumpBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    jump();
+                });
+                jumpBtn.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    jump();
+                });
+            }
+            
+            const restartBtn = document.getElementById('restartBtn');
+            const restartHandler = (e) => {
+                e.preventDefault();
+                resetGame();
+                gameRunning = true;
+                lives = 3;
+                score = 0;
+                gameSpeed = 5.2;
+                obstacles = [];
+                invincibleFrames = 0;
+                cat.y = cat.groundY - cat.height;
+                cat.vy = 0;
+                cat.isJumping = false;
+                cat.doubleJumpUsed = false;
+                updateUI();
+            };
+            restartBtn.addEventListener('click', restartHandler);
+            restartBtn.addEventListener('touchstart', restartHandler, { passive: false });
+            
+            gameLoop();
+        }
+        
+        bestSpan.innerText = bestScore;
+        init();
+    })();
+</script>
+</body>
+</html>
